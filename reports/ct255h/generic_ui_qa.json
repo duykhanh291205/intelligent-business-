@@ -1,0 +1,55 @@
+{
+  "steps": [
+    {
+      "name": "Generic actual store-1 Date/Sales upload, monthly aggregation, overview",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic page Xu hướng",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic page Khám phá biểu đồ",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic page Thị trường",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic page Dữ liệu & phương pháp",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic page Dự báo",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic chart image decoded and visible",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic select Naive baseline, 3-month forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic select Linear Regression, 3-month forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic select Random Forest, 3-month forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic select Decision Tree Regression, 3-month forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Generic select SVR, 3-month forecast",
+      "status": "PASS"
+    }
+  ],
+  "console_errors": [],
+  "comparison": "Mô hình\tWAPE\tMAE\tRMSE\nSVR\t4.3%\t4,815\t5,389\nNaive baseline\t5.0%\t5,563\t6,893\nLinear Regression\t6.4%\t7,162\t8,103\nDecision Tree Regression\t6.5%\t7,278\t7,644\nRandom Forest\t7.7%\t8,632\t10,878",
+  "status": "PASS"
+}

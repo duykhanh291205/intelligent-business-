@@ -1,0 +1,421 @@
+model,window,date,actual,predicted
+Seasonal baseline,validation,2015-05-09,4945.0,5850.0
+Seasonal baseline,validation,2015-05-10,0.0,0.0
+Seasonal baseline,validation,2015-05-11,3551.0,5591.0
+Seasonal baseline,validation,2015-05-12,3547.0,4564.0
+Seasonal baseline,validation,2015-05-13,3998.0,4960.0
+Seasonal baseline,validation,2015-05-14,0.0,0.0
+Seasonal baseline,validation,2015-05-15,4178.0,4683.0
+Seasonal baseline,validation,2015-05-16,4431.0,5850.0
+Seasonal baseline,validation,2015-05-17,0.0,0.0
+Seasonal baseline,validation,2015-05-18,5280.0,5591.0
+Seasonal baseline,validation,2015-05-19,5235.0,4564.0
+Seasonal baseline,validation,2015-05-20,4735.0,4960.0
+Seasonal baseline,validation,2015-05-21,3755.0,4529.0
+Seasonal baseline,validation,2015-05-22,4459.0,4683.0
+Seasonal baseline,validation,2015-05-23,4276.0,5850.0
+Seasonal baseline,validation,2015-05-24,0.0,0.0
+Seasonal baseline,validation,2015-05-25,0.0,0.0
+Seasonal baseline,validation,2015-05-26,4211.0,4564.0
+Seasonal baseline,validation,2015-05-27,4083.0,4960.0
+Seasonal baseline,validation,2015-05-28,4111.0,4529.0
+Seasonal baseline,validation,2015-05-29,4656.0,4683.0
+Seasonal baseline,validation,2015-05-30,5592.0,5850.0
+Seasonal baseline,validation,2015-05-31,0.0,0.0
+Seasonal baseline,validation,2015-06-01,5774.0,5591.0
+Seasonal baseline,validation,2015-06-02,5450.0,4564.0
+Seasonal baseline,validation,2015-06-03,5809.0,4960.0
+Seasonal baseline,validation,2015-06-04,0.0,0.0
+Seasonal baseline,validation,2015-06-05,5384.0,4683.0
+Seasonal baseline,validation,2015-06-06,4183.0,5850.0
+Seasonal baseline,validation,2015-06-07,0.0,0.0
+Seasonal baseline,validation,2015-06-08,4071.0,5591.0
+Seasonal baseline,validation,2015-06-09,4102.0,4564.0
+Seasonal baseline,validation,2015-06-10,3591.0,4960.0
+Seasonal baseline,validation,2015-06-11,3627.0,4529.0
+Seasonal baseline,validation,2015-06-12,3695.0,4683.0
+Seasonal baseline,validation,2015-06-13,4256.0,5850.0
+Seasonal baseline,validation,2015-06-14,0.0,0.0
+Seasonal baseline,validation,2015-06-15,5518.0,5591.0
+Seasonal baseline,validation,2015-06-16,4852.0,4564.0
+Seasonal baseline,validation,2015-06-17,4000.0,4960.0
+Seasonal baseline,validation,2015-06-18,4645.0,4529.0
+Seasonal baseline,validation,2015-06-19,4202.0,4683.0
+Seasonal baseline,independent_test,2015-06-20,4097.0,4256.0
+Seasonal baseline,independent_test,2015-06-21,0.0,0.0
+Seasonal baseline,independent_test,2015-06-22,3846.0,5518.0
+Seasonal baseline,independent_test,2015-06-23,3762.0,4852.0
+Seasonal baseline,independent_test,2015-06-24,3346.0,4000.0
+Seasonal baseline,independent_test,2015-06-25,3533.0,4645.0
+Seasonal baseline,independent_test,2015-06-26,3317.0,4202.0
+Seasonal baseline,independent_test,2015-06-27,4019.0,4256.0
+Seasonal baseline,independent_test,2015-06-28,0.0,0.0
+Seasonal baseline,independent_test,2015-06-29,5197.0,5518.0
+Seasonal baseline,independent_test,2015-06-30,5735.0,4852.0
+Seasonal baseline,independent_test,2015-07-01,5223.0,4000.0
+Seasonal baseline,independent_test,2015-07-02,5558.0,4645.0
+Seasonal baseline,independent_test,2015-07-03,4665.0,4202.0
+Seasonal baseline,independent_test,2015-07-04,4797.0,4256.0
+Seasonal baseline,independent_test,2015-07-05,0.0,0.0
+Seasonal baseline,independent_test,2015-07-06,4359.0,5518.0
+Seasonal baseline,independent_test,2015-07-07,3650.0,4852.0
+Seasonal baseline,independent_test,2015-07-08,3797.0,4000.0
+Seasonal baseline,independent_test,2015-07-09,3897.0,4645.0
+Seasonal baseline,independent_test,2015-07-10,3808.0,4202.0
+Seasonal baseline,independent_test,2015-07-11,3530.0,4256.0
+Seasonal baseline,independent_test,2015-07-12,0.0,0.0
+Seasonal baseline,independent_test,2015-07-13,5054.0,5518.0
+Seasonal baseline,independent_test,2015-07-14,5042.0,4852.0
+Seasonal baseline,independent_test,2015-07-15,4767.0,4000.0
+Seasonal baseline,independent_test,2015-07-16,4427.0,4645.0
+Seasonal baseline,independent_test,2015-07-17,4852.0,4202.0
+Seasonal baseline,independent_test,2015-07-18,4406.0,4256.0
+Seasonal baseline,independent_test,2015-07-19,0.0,0.0
+Seasonal baseline,independent_test,2015-07-20,4395.0,5518.0
+Seasonal baseline,independent_test,2015-07-21,3558.0,4852.0
+Seasonal baseline,independent_test,2015-07-22,3464.0,4000.0
+Seasonal baseline,independent_test,2015-07-23,3769.0,4645.0
+Seasonal baseline,independent_test,2015-07-24,3706.0,4202.0
+Seasonal baseline,independent_test,2015-07-25,4364.0,4256.0
+Seasonal baseline,independent_test,2015-07-26,0.0,0.0
+Seasonal baseline,independent_test,2015-07-27,6102.0,5518.0
+Seasonal baseline,independent_test,2015-07-28,5011.0,4852.0
+Seasonal baseline,independent_test,2015-07-29,4782.0,4000.0
+Seasonal baseline,independent_test,2015-07-30,5020.0,4645.0
+Seasonal baseline,independent_test,2015-07-31,5263.0,4202.0
+Linear Regression,validation,2015-05-09,4945.0,4685.731855729288
+Linear Regression,validation,2015-05-10,0.0,0.0
+Linear Regression,validation,2015-05-11,3551.0,4653.997809733774
+Linear Regression,validation,2015-05-12,3547.0,4044.7648031289586
+Linear Regression,validation,2015-05-13,3998.0,3785.5058402072777
+Linear Regression,validation,2015-05-14,0.0,0.0
+Linear Regression,validation,2015-05-15,4178.0,3609.6477875480573
+Linear Regression,validation,2015-05-16,4431.0,4374.562483036014
+Linear Regression,validation,2015-05-17,0.0,0.0
+Linear Regression,validation,2015-05-18,5280.0,5251.399920511547
+Linear Regression,validation,2015-05-19,5235.0,4701.723609616859
+Linear Regression,validation,2015-05-20,4735.0,4532.560427818241
+Linear Regression,validation,2015-05-21,3755.0,4494.984197740844
+Linear Regression,validation,2015-05-22,4459.0,5207.475870996947
+Linear Regression,validation,2015-05-23,4276.0,4645.137611794721
+Linear Regression,validation,2015-05-24,0.0,0.0
+Linear Regression,validation,2015-05-25,0.0,0.0
+Linear Regression,validation,2015-05-26,4211.0,3797.728814999948
+Linear Regression,validation,2015-05-27,4083.0,3459.9156177644413
+Linear Regression,validation,2015-05-28,4111.0,3208.7253899662614
+Linear Regression,validation,2015-05-29,4656.0,3472.9737208036163
+Linear Regression,validation,2015-05-30,5592.0,4242.236866314794
+Linear Regression,validation,2015-05-31,0.0,0.0
+Linear Regression,validation,2015-06-01,5774.0,5028.823553056625
+Linear Regression,validation,2015-06-02,5450.0,4747.419309337611
+Linear Regression,validation,2015-06-03,5809.0,4510.603589567918
+Linear Regression,validation,2015-06-04,0.0,0.0
+Linear Regression,validation,2015-06-05,5384.0,4896.404200356944
+Linear Regression,validation,2015-06-06,4183.0,4162.6743525223
+Linear Regression,validation,2015-06-07,0.0,0.0
+Linear Regression,validation,2015-06-08,4071.0,3650.9934986476696
+Linear Regression,validation,2015-06-09,4102.0,3389.476846551805
+Linear Regression,validation,2015-06-10,3591.0,3022.474816671421
+Linear Regression,validation,2015-06-11,3627.0,2672.2186633498554
+Linear Regression,validation,2015-06-12,3695.0,3608.020752416625
+Linear Regression,validation,2015-06-13,4256.0,4027.5692078499455
+Linear Regression,validation,2015-06-14,0.0,0.0
+Linear Regression,validation,2015-06-15,5518.0,5064.3672197627575
+Linear Regression,validation,2015-06-16,4852.0,4579.103483046304
+Linear Regression,validation,2015-06-17,4000.0,4306.413590135431
+Linear Regression,validation,2015-06-18,4645.0,4074.9489212635167
+Linear Regression,validation,2015-06-19,4202.0,4958.777552990986
+Linear Regression,independent_test,2015-06-20,4097.0,4459.212274378154
+Linear Regression,independent_test,2015-06-21,0.0,0.0
+Linear Regression,independent_test,2015-06-22,3846.0,4114.588876471786
+Linear Regression,independent_test,2015-06-23,3762.0,3935.6449937946995
+Linear Regression,independent_test,2015-06-24,3346.0,3562.899660235224
+Linear Regression,independent_test,2015-06-25,3533.0,3671.1603622129765
+Linear Regression,independent_test,2015-06-26,3317.0,4041.013235453914
+Linear Regression,independent_test,2015-06-27,4019.0,4508.679075917817
+Linear Regression,independent_test,2015-06-28,0.0,0.0
+Linear Regression,independent_test,2015-06-29,5197.0,5521.668895542208
+Linear Regression,independent_test,2015-06-30,5735.0,5032.367722746398
+Linear Regression,independent_test,2015-07-01,5223.0,4731.0412940119295
+Linear Regression,independent_test,2015-07-02,5558.0,4569.997376336118
+Linear Regression,independent_test,2015-07-03,4665.0,5365.076288109014
+Linear Regression,independent_test,2015-07-04,4797.0,4635.420051924296
+Linear Regression,independent_test,2015-07-05,0.0,0.0
+Linear Regression,independent_test,2015-07-06,4359.0,4498.339958145226
+Linear Regression,independent_test,2015-07-07,3650.0,4007.3976338035523
+Linear Regression,independent_test,2015-07-08,3797.0,3648.933713869946
+Linear Regression,independent_test,2015-07-09,3897.0,3726.2576547926205
+Linear Regression,independent_test,2015-07-10,3808.0,4158.967761182318
+Linear Regression,independent_test,2015-07-11,3530.0,4556.956999662224
+Linear Regression,independent_test,2015-07-12,0.0,0.0
+Linear Regression,independent_test,2015-07-13,5054.0,5648.926817375575
+Linear Regression,independent_test,2015-07-14,5042.0,5142.570332863149
+Linear Regression,independent_test,2015-07-15,4767.0,4831.8238349551075
+Linear Regression,independent_test,2015-07-16,4427.0,5008.176903800684
+Linear Regression,independent_test,2015-07-17,4852.0,5487.686621792314
+Linear Regression,independent_test,2015-07-18,4406.0,4795.874495574695
+Linear Regression,independent_test,2015-07-19,0.0,0.0
+Linear Regression,independent_test,2015-07-20,4395.0,4664.657935559496
+Linear Regression,independent_test,2015-07-21,3558.0,4142.803725576479
+Linear Regression,independent_test,2015-07-22,3464.0,3800.211099200704
+Linear Regression,independent_test,2015-07-23,3769.0,3898.705667679145
+Linear Regression,independent_test,2015-07-24,3706.0,4335.348891720297
+Linear Regression,independent_test,2015-07-25,4364.0,4722.311962901526
+Linear Regression,independent_test,2015-07-26,0.0,0.0
+Linear Regression,independent_test,2015-07-27,6102.0,5693.50115826703
+Linear Regression,independent_test,2015-07-28,5011.0,5191.997041864566
+Linear Regression,independent_test,2015-07-29,4782.0,4905.975423210717
+Linear Regression,independent_test,2015-07-30,5020.0,5046.005911293789
+Linear Regression,independent_test,2015-07-31,5263.0,5569.997085881134
+Random Forest,validation,2015-05-09,4945.0,4236.962972310199
+Random Forest,validation,2015-05-10,0.0,0.0
+Random Forest,validation,2015-05-11,3551.0,4517.348262271615
+Random Forest,validation,2015-05-12,3547.0,4571.886311796697
+Random Forest,validation,2015-05-13,3998.0,4457.057903437484
+Random Forest,validation,2015-05-14,0.0,0.0
+Random Forest,validation,2015-05-15,4178.0,4050.9770220724895
+Random Forest,validation,2015-05-16,4431.0,4544.262164513209
+Random Forest,validation,2015-05-17,0.0,0.0
+Random Forest,validation,2015-05-18,5280.0,4287.910187317
+Random Forest,validation,2015-05-19,5235.0,3778.095931356257
+Random Forest,validation,2015-05-20,4735.0,4243.7875452845965
+Random Forest,validation,2015-05-21,3755.0,3512.3071865558218
+Random Forest,validation,2015-05-22,4459.0,3750.7566602080874
+Random Forest,validation,2015-05-23,4276.0,4211.07061979666
+Random Forest,validation,2015-05-24,0.0,0.0
+Random Forest,validation,2015-05-25,0.0,0.0
+Random Forest,validation,2015-05-26,4211.0,4695.615474236869
+Random Forest,validation,2015-05-27,4083.0,4559.355643232193
+Random Forest,validation,2015-05-28,4111.0,4132.719682444849
+Random Forest,validation,2015-05-29,4656.0,3387.8171598107183
+Random Forest,validation,2015-05-30,5592.0,4580.351216835932
+Random Forest,validation,2015-05-31,0.0,0.0
+Random Forest,validation,2015-06-01,5774.0,4276.89399537782
+Random Forest,validation,2015-06-02,5450.0,4224.001117442462
+Random Forest,validation,2015-06-03,5809.0,4333.937754962658
+Random Forest,validation,2015-06-04,0.0,0.0
+Random Forest,validation,2015-06-05,5384.0,4147.135318540087
+Random Forest,validation,2015-06-06,4183.0,4211.07061979666
+Random Forest,validation,2015-06-07,0.0,0.0
+Random Forest,validation,2015-06-08,4071.0,3762.2163629586303
+Random Forest,validation,2015-06-09,4102.0,4469.39908256914
+Random Forest,validation,2015-06-10,3591.0,4453.324049610387
+Random Forest,validation,2015-06-11,3627.0,3282.880461467639
+Random Forest,validation,2015-06-12,3695.0,4085.704974114177
+Random Forest,validation,2015-06-13,4256.0,4394.882739004148
+Random Forest,validation,2015-06-14,0.0,0.0
+Random Forest,validation,2015-06-15,5518.0,4483.173154729225
+Random Forest,validation,2015-06-16,4852.0,4111.0791285051055
+Random Forest,validation,2015-06-17,4000.0,4265.228756567603
+Random Forest,validation,2015-06-18,4645.0,2721.3107388044086
+Random Forest,validation,2015-06-19,4202.0,4071.9866955099333
+Random Forest,independent_test,2015-06-20,4097.0,4333.92827160803
+Random Forest,independent_test,2015-06-21,0.0,0.0
+Random Forest,independent_test,2015-06-22,3846.0,4136.170914156961
+Random Forest,independent_test,2015-06-23,3762.0,4311.679990035827
+Random Forest,independent_test,2015-06-24,3346.0,4284.499675643612
+Random Forest,independent_test,2015-06-25,3533.0,4129.273545450447
+Random Forest,independent_test,2015-06-26,3317.0,4315.999980419279
+Random Forest,independent_test,2015-06-27,4019.0,4510.26144171801
+Random Forest,independent_test,2015-06-28,0.0,0.0
+Random Forest,independent_test,2015-06-29,5197.0,4685.357666052961
+Random Forest,independent_test,2015-06-30,5735.0,4627.648441289482
+Random Forest,independent_test,2015-07-01,5223.0,4445.320296199618
+Random Forest,independent_test,2015-07-02,5558.0,4272.488439150612
+Random Forest,independent_test,2015-07-03,4665.0,4483.6173735598095
+Random Forest,independent_test,2015-07-04,4797.0,4428.843285102026
+Random Forest,independent_test,2015-07-05,0.0,0.0
+Random Forest,independent_test,2015-07-06,4359.0,4292.415737742782
+Random Forest,independent_test,2015-07-07,3650.0,4400.5575255756785
+Random Forest,independent_test,2015-07-08,3797.0,4298.830153887049
+Random Forest,independent_test,2015-07-09,3897.0,4262.7585957075
+Random Forest,independent_test,2015-07-10,3808.0,4387.9740942103135
+Random Forest,independent_test,2015-07-11,3530.0,4478.166138174879
+Random Forest,independent_test,2015-07-12,0.0,0.0
+Random Forest,independent_test,2015-07-13,5054.0,4592.710450076241
+Random Forest,independent_test,2015-07-14,5042.0,4491.050726580301
+Random Forest,independent_test,2015-07-15,4767.0,4435.856442996763
+Random Forest,independent_test,2015-07-16,4427.0,4393.206636267986
+Random Forest,independent_test,2015-07-17,4852.0,4472.395065004148
+Random Forest,independent_test,2015-07-18,4406.0,4428.843285102026
+Random Forest,independent_test,2015-07-19,0.0,0.0
+Random Forest,independent_test,2015-07-20,4395.0,4377.15211383743
+Random Forest,independent_test,2015-07-21,3558.0,4428.843285102026
+Random Forest,independent_test,2015-07-22,3464.0,4367.836483012503
+Random Forest,independent_test,2015-07-23,3769.0,4328.157198437298
+Random Forest,independent_test,2015-07-24,3706.0,4423.072211931295
+Random Forest,independent_test,2015-07-25,4364.0,4478.166138174879
+Random Forest,independent_test,2015-07-26,0.0,0.0
+Random Forest,independent_test,2015-07-27,6102.0,4486.401842753213
+Random Forest,independent_test,2015-07-28,5011.0,4477.0862119282865
+Random Forest,independent_test,2015-07-29,4782.0,4428.843285102026
+Random Forest,independent_test,2015-07-30,5020.0,4423.072211931295
+Random Forest,independent_test,2015-07-31,5263.0,4472.395065004148
+Decision Tree Regression,validation,2015-05-09,4945.0,4863.672727272728
+Decision Tree Regression,validation,2015-05-10,0.0,0.0
+Decision Tree Regression,validation,2015-05-11,3551.0,3851.81592039801
+Decision Tree Regression,validation,2015-05-12,3547.0,3851.81592039801
+Decision Tree Regression,validation,2015-05-13,3998.0,3851.81592039801
+Decision Tree Regression,validation,2015-05-14,0.0,0.0
+Decision Tree Regression,validation,2015-05-15,4178.0,3851.81592039801
+Decision Tree Regression,validation,2015-05-16,4431.0,4863.672727272728
+Decision Tree Regression,validation,2015-05-17,0.0,0.0
+Decision Tree Regression,validation,2015-05-18,5280.0,5659.692307692308
+Decision Tree Regression,validation,2015-05-19,5235.0,4815.447513812154
+Decision Tree Regression,validation,2015-05-20,4735.0,4815.447513812154
+Decision Tree Regression,validation,2015-05-21,3755.0,4815.447513812154
+Decision Tree Regression,validation,2015-05-22,4459.0,4815.447513812154
+Decision Tree Regression,validation,2015-05-23,4276.0,4863.672727272728
+Decision Tree Regression,validation,2015-05-24,0.0,0.0
+Decision Tree Regression,validation,2015-05-25,0.0,0.0
+Decision Tree Regression,validation,2015-05-26,4211.0,3851.81592039801
+Decision Tree Regression,validation,2015-05-27,4083.0,3851.81592039801
+Decision Tree Regression,validation,2015-05-28,4111.0,3851.81592039801
+Decision Tree Regression,validation,2015-05-29,4656.0,3851.81592039801
+Decision Tree Regression,validation,2015-05-30,5592.0,4863.672727272728
+Decision Tree Regression,validation,2015-05-31,0.0,0.0
+Decision Tree Regression,validation,2015-06-01,5774.0,5659.692307692308
+Decision Tree Regression,validation,2015-06-02,5450.0,4815.447513812154
+Decision Tree Regression,validation,2015-06-03,5809.0,4815.447513812154
+Decision Tree Regression,validation,2015-06-04,0.0,0.0
+Decision Tree Regression,validation,2015-06-05,5384.0,5659.692307692308
+Decision Tree Regression,validation,2015-06-06,4183.0,4863.672727272728
+Decision Tree Regression,validation,2015-06-07,0.0,0.0
+Decision Tree Regression,validation,2015-06-08,4071.0,3851.81592039801
+Decision Tree Regression,validation,2015-06-09,4102.0,3851.81592039801
+Decision Tree Regression,validation,2015-06-10,3591.0,3851.81592039801
+Decision Tree Regression,validation,2015-06-11,3627.0,3851.81592039801
+Decision Tree Regression,validation,2015-06-12,3695.0,3851.81592039801
+Decision Tree Regression,validation,2015-06-13,4256.0,4863.672727272728
+Decision Tree Regression,validation,2015-06-14,0.0,0.0
+Decision Tree Regression,validation,2015-06-15,5518.0,5659.692307692308
+Decision Tree Regression,validation,2015-06-16,4852.0,4815.447513812154
+Decision Tree Regression,validation,2015-06-17,4000.0,4815.447513812154
+Decision Tree Regression,validation,2015-06-18,4645.0,4815.447513812154
+Decision Tree Regression,validation,2015-06-19,4202.0,4815.447513812154
+Decision Tree Regression,independent_test,2015-06-20,4097.0,4850.75
+Decision Tree Regression,independent_test,2015-06-21,0.0,0.0
+Decision Tree Regression,independent_test,2015-06-22,3846.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-06-23,3762.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-06-24,3346.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-06-25,3533.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-06-26,3317.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-06-27,4019.0,4850.75
+Decision Tree Regression,independent_test,2015-06-28,0.0,0.0
+Decision Tree Regression,independent_test,2015-06-29,5197.0,5647.5
+Decision Tree Regression,independent_test,2015-06-30,5735.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-01,5223.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-02,5558.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-03,4665.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-04,4797.0,4850.75
+Decision Tree Regression,independent_test,2015-07-05,0.0,0.0
+Decision Tree Regression,independent_test,2015-07-06,4359.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-07,3650.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-08,3797.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-09,3897.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-10,3808.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-11,3530.0,4850.75
+Decision Tree Regression,independent_test,2015-07-12,0.0,0.0
+Decision Tree Regression,independent_test,2015-07-13,5054.0,5647.5
+Decision Tree Regression,independent_test,2015-07-14,5042.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-15,4767.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-16,4427.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-17,4852.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-18,4406.0,4850.75
+Decision Tree Regression,independent_test,2015-07-19,0.0,0.0
+Decision Tree Regression,independent_test,2015-07-20,4395.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-21,3558.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-22,3464.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-23,3769.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-24,3706.0,3858.11214953271
+Decision Tree Regression,independent_test,2015-07-25,4364.0,4850.75
+Decision Tree Regression,independent_test,2015-07-26,0.0,0.0
+Decision Tree Regression,independent_test,2015-07-27,6102.0,5647.5
+Decision Tree Regression,independent_test,2015-07-28,5011.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-29,4782.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-30,5020.0,4806.778947368421
+Decision Tree Regression,independent_test,2015-07-31,5263.0,4806.778947368421
+SVR,validation,2015-05-09,4945.0,4218.242294006161
+SVR,validation,2015-05-10,0.0,0.0
+SVR,validation,2015-05-11,3551.0,4046.5338284231743
+SVR,validation,2015-05-12,3547.0,3478.2723747742475
+SVR,validation,2015-05-13,3998.0,3536.1260382138757
+SVR,validation,2015-05-14,0.0,0.0
+SVR,validation,2015-05-15,4178.0,3590.976272080733
+SVR,validation,2015-05-16,4431.0,4617.155925719908
+SVR,validation,2015-05-17,0.0,0.0
+SVR,validation,2015-05-18,5280.0,5202.680345432332
+SVR,validation,2015-05-19,5235.0,4226.09222538557
+SVR,validation,2015-05-20,4735.0,4208.767758954908
+SVR,validation,2015-05-21,3755.0,4294.0808483708715
+SVR,validation,2015-05-22,4459.0,4209.23718482253
+SVR,validation,2015-05-23,4276.0,4232.140629399593
+SVR,validation,2015-05-24,0.0,0.0
+SVR,validation,2015-05-25,0.0,0.0
+SVR,validation,2015-05-26,4211.0,3664.213534184672
+SVR,validation,2015-05-27,4083.0,3536.887825567298
+SVR,validation,2015-05-28,4111.0,3031.0176341839588
+SVR,validation,2015-05-29,4656.0,2623.919775973309
+SVR,validation,2015-05-30,5592.0,4586.370128609019
+SVR,validation,2015-05-31,0.0,0.0
+SVR,validation,2015-06-01,5774.0,4209.543387441801
+SVR,validation,2015-06-02,5450.0,4490.267328411015
+SVR,validation,2015-06-03,5809.0,4974.9681652696545
+SVR,validation,2015-06-04,0.0,0.0
+SVR,validation,2015-06-05,5384.0,4880.149244917786
+SVR,validation,2015-06-06,4183.0,3911.2965301060576
+SVR,validation,2015-06-07,0.0,0.0
+SVR,validation,2015-06-08,4071.0,3159.7643532409616
+SVR,validation,2015-06-09,4102.0,2624.0946351871908
+SVR,validation,2015-06-10,3591.0,2736.8195007579207
+SVR,validation,2015-06-11,3627.0,1914.9940084617847
+SVR,validation,2015-06-12,3695.0,3090.688489316136
+SVR,validation,2015-06-13,4256.0,4064.3827721597345
+SVR,validation,2015-06-14,0.0,0.0
+SVR,validation,2015-06-15,5518.0,4795.714894040752
+SVR,validation,2015-06-16,4852.0,4334.026917945999
+SVR,validation,2015-06-17,4000.0,4660.243648609268
+SVR,validation,2015-06-18,4645.0,4338.322279791203
+SVR,validation,2015-06-19,4202.0,4355.646176370913
+SVR,independent_test,2015-06-20,4097.0,4518.342738986059
+SVR,independent_test,2015-06-21,0.0,0.0
+SVR,independent_test,2015-06-22,3846.0,4463.074476379
+SVR,independent_test,2015-06-23,3762.0,3990.5339680386314
+SVR,independent_test,2015-06-24,3346.0,4007.9109002940363
+SVR,independent_test,2015-06-25,3533.0,3721.496445673151
+SVR,independent_test,2015-06-26,3317.0,3909.6560040000286
+SVR,independent_test,2015-06-27,4019.0,4676.7219939460265
+SVR,independent_test,2015-06-28,0.0,0.0
+SVR,independent_test,2015-06-29,5197.0,5333.607013034993
+SVR,independent_test,2015-06-30,5735.0,5068.619615857398
+SVR,independent_test,2015-07-01,5223.0,5024.822746042516
+SVR,independent_test,2015-07-02,5558.0,4383.76117551121
+SVR,independent_test,2015-07-03,4665.0,4229.041186032955
+SVR,independent_test,2015-07-04,4797.0,4160.9417107695945
+SVR,independent_test,2015-07-05,0.0,0.0
+SVR,independent_test,2015-07-06,4359.0,4023.570696768709
+SVR,independent_test,2015-07-07,3650.0,3719.142130899853
+SVR,independent_test,2015-07-08,3797.0,3611.836137526604
+SVR,independent_test,2015-07-09,3897.0,3227.696663565381
+SVR,independent_test,2015-07-10,3808.0,3421.7758867643024
+SVR,independent_test,2015-07-11,3530.0,4140.15610174925
+SVR,independent_test,2015-07-12,0.0,0.0
+SVR,independent_test,2015-07-13,5054.0,4820.395502973801
+SVR,independent_test,2015-07-14,5042.0,4341.661685746585
+SVR,independent_test,2015-07-15,4767.0,3835.961119994748
+SVR,independent_test,2015-07-16,4427.0,3670.9381192492615
+SVR,independent_test,2015-07-17,4852.0,3726.7582190168864
+SVR,independent_test,2015-07-18,4406.0,4163.025624478803
+SVR,independent_test,2015-07-19,0.0,0.0
+SVR,independent_test,2015-07-20,4395.0,3980.148340081544
+SVR,independent_test,2015-07-21,3558.0,3640.61651250611
+SVR,independent_test,2015-07-22,3464.0,3352.083563416548
+SVR,independent_test,2015-07-23,3769.0,3109.05480387317
+SVR,independent_test,2015-07-24,3706.0,3455.0995119196623
+SVR,independent_test,2015-07-25,4364.0,4236.553882163118
+SVR,independent_test,2015-07-26,0.0,0.0
+SVR,independent_test,2015-07-27,6102.0,5312.425424601129
+SVR,independent_test,2015-07-28,5011.0,5377.689978702954
+SVR,independent_test,2015-07-29,4782.0,5457.04913517562
+SVR,independent_test,2015-07-30,5020.0,5180.63836629247
+SVR,independent_test,2015-07-31,5263.0,5147.880153854811

@@ -1,0 +1,85 @@
+{
+  "dataset_sha256": "f6e4597c142d7d909a13d53b68a8e85c00b9a4c7b5ff40adbb37d6829cc1f4cc",
+  "store": "1",
+  "horizon": 42,
+  "history_start": "2013-01-01",
+  "validation_start": "2015-05-09",
+  "validation_end": "2015-06-19",
+  "test_start": "2015-06-20",
+  "test_end": "2015-07-31",
+  "selection_metric": "rmspe",
+  "selected_on_validation": "Decision Tree Regression",
+  "models": {
+    "Decision Tree Regression": {
+      "validation": {
+        "mae": 310.81374610381783,
+        "rmse": 422.9265789795449,
+        "wape": 8.808367860326008,
+        "rmspe": 10.803042757602933
+      },
+      "independent_test": {
+        "mae": 310.56889419811205,
+        "rmse": 432.5700012572976,
+        "wape": 8.249467838146641,
+        "rmspe": 11.206281074214965
+      }
+    },
+    "Linear Regression": {
+      "validation": {
+        "mae": 437.51763542390523,
+        "rmse": 583.3222154095544,
+        "wape": 12.399117884916548,
+        "rmspe": 14.815896992551458
+      },
+      "independent_test": {
+        "mae": 325.17049510024174,
+        "rmse": 420.1537026664173,
+        "wape": 8.637321996363571,
+        "rmspe": 10.759815594602939
+      }
+    },
+    "Random Forest": {
+      "validation": {
+        "mae": 537.7905817559357,
+        "rmse": 753.638791958148,
+        "wape": 15.240822953637128,
+        "rmspe": 17.77757763953158
+      },
+      "independent_test": {
+        "mae": 485.69422947067824,
+        "rmse": 621.2362835106078,
+        "wape": 12.901224172939504,
+        "rmspe": 15.638449641087284
+      }
+    },
+    "SVR": {
+      "validation": {
+        "mae": 533.9924737823317,
+        "rmse": 735.8747698686541,
+        "wape": 15.133185718720346,
+        "rmspe": 18.78105288413137
+      },
+      "independent_test": {
+        "mae": 395.5853332254631,
+        "rmse": 505.4943669691504,
+        "wape": 10.507711959087167,
+        "rmspe": 12.261969816430842
+      }
+    },
+    "Seasonal baseline": {
+      "validation": {
+        "mae": 609.5,
+        "rmse": 828.9676454137743,
+        "wape": 17.273046247688963,
+        "rmspe": 23.092461666512445
+      },
+      "independent_test": {
+        "mae": 581.3809523809524,
+        "rmse": 725.8351511649644,
+        "wape": 15.442897076866643,
+        "rmspe": 19.18172584138081
+      }
+    }
+  },
+  "note": "Selection uses validation only. Test covariates assumed known in advance. One store is not a dataset-wide result."
+}

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from base64 import b64encode
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from html import escape
@@ -13,6 +14,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import streamlit as st
+from forecast_models import extra_model_status, fit_extra, predict_extra, score, rank_models, percent_text, minimum_periods, contiguous_start
 from rossmann import evaluate_and_forecast, is_rossmann_csv, load_rossmann, promotion_summary, store_contexts, weekday_summary
 
 
@@ -130,7 +132,8 @@ def _number(value: str) -> float | None:
         elif "," in cleaned:
             trailing_digits = len(cleaned) - cleaned.rfind(",") - 1
             cleaned = cleaned.replace(",", "" if trailing_digits == 3 else ".")
-        return float(cleaned)
+        parsed = float(cleaned)
+        return parsed if math.isfinite(parsed) else None
     except (TypeError, ValueError):
         return None
 
@@ -491,10 +494,24 @@ def _fit_forest(x: list[list[float]], y: list[float]):
     return trees
 
 
+def _fit_forecast_model(name, x, y):
+    if name == "Naive baseline":
+        return None
+    if name == "Linear Regression":
+        return _fit_linear(x, y)
+    if name == "Random Forest":
+        return _fit_forest(x, y)
+    return fit_extra(name, x, y)
+
+
 def _predict(model, row: list[float], model_name: str) -> float:
+    if model_name == "Naive baseline":
+        return row[0]
     if model_name == "Linear Regression":
         return _predict_linear(model, row)
-    return sum(_tree_predict(tree, row) for tree in model) / len(model)
+    if model_name == "Random Forest":
+        return sum(_tree_predict(tree, row) for tree in model) / len(model)
+    return predict_extra(model, row)
 
 
 def _forecast(model, history_values: list[float], future_dates: list[date], frequency: str, model_name: str):
@@ -519,33 +536,30 @@ def train_forecast(dates: list[date], values: list[float], frequency: str, horiz
     x_train, y_train = x[:cutoff], y[:cutoff]
     if len(x_train) < 5:
         raise ValueError("Dữ liệu quá ngắn để kiểm tra mô hình theo thời gian.")
-    if model_name == "Linear Regression":
-        validation_model = _fit_linear(x_train, y_train)
-    else:
-        validation_model = _fit_forest(x_train, y_train)
+    validation_model = _fit_forecast_model(model_name, x_train, y_train)
     validation_dates = dates[split:]
     validation_predictions = _forecast(validation_model, values[:split], validation_dates, frequency, model_name)
     actual = values[split:]
-    errors = [abs(a - p) for a, p in zip(actual, validation_predictions)]
-    mae = sum(errors) / len(errors)
-    rmse = math.sqrt(sum((a - p) ** 2 for a, p in zip(actual, validation_predictions)) / len(errors))
-    denominator = sum(abs(value) for value in actual)
-    wape = sum(errors) / denominator if denominator else 0.0
-    if model_name == "Linear Regression":
-        final_model = _fit_linear(x, y)
-    else:
-        final_model = _fit_forest(x, y)
+    metrics = score(actual, validation_predictions)
+    metrics["holdout"] = holdout
+    final_model = _fit_forecast_model(model_name, x, y)
     future_dates = []
     day = _next_period(dates[-1], frequency)
     for _ in range(horizon):
         future_dates.append(day)
         day = _next_period(day, frequency)
     future_predictions = _forecast(final_model, values, future_dates, frequency, model_name)
-    return validation_dates, validation_predictions, future_dates, future_predictions, {"mae": mae, "rmse": rmse, "wape": wape, "holdout": holdout}
+    return validation_dates, validation_predictions, future_dates, future_predictions, metrics
 
 
 def _money(value: float) -> str:
     return f"£{value:,.0f}"
+
+
+def _svg_image(svg: str, label: str) -> str:
+    # st.html sanitizes inline SVG, so preserve the chart through an image source.
+    encoded = b64encode(svg.encode("utf-8")).decode("ascii")
+    return f'<img src="data:image/svg+xml;base64,{encoded}" alt="{escape(label, quote=True)}" style="width:100%;height:auto"/>'
 
 
 def _line_chart(dates, actual, validation_dates, validation_predictions, future_dates, future_predictions, target, money_format=_money, value_label=None):
@@ -579,12 +593,13 @@ def _line_chart(dates, actual, validation_dates, validation_predictions, future_
             x, _ = point(index, low)
             xlabels.append(f"<text x='{x:.1f}' y='{height-12}' text-anchor='middle' fill='#76859a' font-size='11'>{chart_dates[index].strftime('%d %b %y')}</text>")
     unit = value_label or ("giá trị" if target == "Revenue" else "số lượng")
-    return f"""<div style='font:12px Arial,sans-serif;background:white;border-radius:12px;overflow:auto'>
-    <div style='display:flex;gap:18px;padding:8px 10px;color:#52647d'><span style='color:{CHART_COLORS[0]}'>● Thực tế</span><span style='color:{CHART_COLORS[1]}'>● Dự báo kiểm tra / tương lai</span></div>
-    <svg viewBox='0 0 {width} {height}' width='100%' role='img' aria-label='Biểu đồ doanh số thực tế và dự báo'>
+    svg = f"""<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {height}' width='100%'>
     {''.join(grids)}<path d='{actual_path}' fill='none' stroke='{CHART_COLORS[0]}' stroke-width='2.6'/>
     <path d='{validation_path}' fill='none' stroke='{CHART_COLORS[1]}' stroke-width='2.3' stroke-dasharray='5 4'/>
-    <path d='{future_path}' fill='none' stroke='{CHART_COLORS[1]}' stroke-width='3'/>{''.join(xlabels)}</svg>
+    <path d='{future_path}' fill='none' stroke='{CHART_COLORS[1]}' stroke-width='3'/>{''.join(xlabels)}</svg>"""
+    return f"""<div style='font:12px Arial,sans-serif;background:white;border-radius:12px;overflow:auto'>
+    <div style='display:flex;gap:18px;padding:8px 10px;color:#52647d'><span style='color:{CHART_COLORS[0]}'>● Thực tế</span><span style='color:{CHART_COLORS[1]}'>● Dự báo kiểm tra / tương lai</span></div>
+    {_svg_image(svg, 'Biểu đồ doanh số thực tế và dự báo')}
     <div style='padding:0 12px 10px;color:#718096'>Đơn vị: {unit}</div></div>"""
 
 
@@ -823,12 +838,13 @@ def _rossmann_line_chart(dates, values, validation_dates, validation_predictions
         if all_dates:
             x, _ = point(index, low)
             xlabels.append(f"<text x='{x:.1f}' y='{height-12}' text-anchor='middle' fill='#718096' font-size='11'>{all_dates[index].strftime('%d %b %y')}</text>")
-    return f"""<div style='font:12px Arial,sans-serif;background:white;border-radius:12px'>
-    <div style='display:flex;gap:16px;padding:8px 10px;color:#53647a'><span style='color:{CHART_COLORS[0]}'>● Thực tế</span><span style='color:{CHART_COLORS[1]}'>● Dự báo kiểm tra / tương lai</span></div>
-    <svg viewBox='0 0 {width} {height}' width='100%' role='img' aria-label='Doanh thu thực tế và dự báo theo ngày'>
+    svg = f"""<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {height}' width='100%'>
     {''.join(grid)}<path d='{actual_path}' fill='none' stroke='{CHART_COLORS[0]}' stroke-width='2.5'/>
     <path d='{validation_path}' fill='none' stroke='{CHART_COLORS[1]}' stroke-width='2.2' stroke-dasharray='5 4'/>
-    <path d='{forecast_path}' fill='none' stroke='{CHART_COLORS[1]}' stroke-width='3'/>{''.join(xlabels)}</svg>
+    <path d='{forecast_path}' fill='none' stroke='{CHART_COLORS[1]}' stroke-width='3'/>{''.join(xlabels)}</svg>"""
+    return f"""<div style='font:12px Arial,sans-serif;background:white;border-radius:12px'>
+    <div style='display:flex;gap:16px;padding:8px 10px;color:#53647a'><span style='color:{CHART_COLORS[0]}'>● Thực tế</span><span style='color:{CHART_COLORS[1]}'>● Dự báo kiểm tra / tương lai</span></div>
+    {_svg_image(svg, 'Doanh thu thực tế và dự báo theo ngày')}
     <div style='padding:0 12px 10px;color:#718096'>Doanh thu theo đơn vị trong dataset</div></div>"""
 
 
@@ -1048,7 +1064,11 @@ def _render_rossmann(data):
     with st.sidebar:
         st.divider()
         horizon = st.selectbox("Kỳ dự báo", [14, 28, 42], index=2, format_func=lambda value: f"{value} ngày")
-        model_choice = st.selectbox("Mô hình dự báo", ["Tự chọn theo RMSPE", "Seasonal baseline", "Linear Regression", "Random Forest"])
+        extra_names, unavailable_reason = extra_model_status()
+        model_choice = st.selectbox("Mô hình dự báo", ["Tự chọn theo kết quả kiểm định", "Seasonal baseline", "Linear Regression", "Random Forest", *extra_names])
+        if unavailable_reason:
+            st.warning("DT và SVR chưa khả dụng; cài requirements-ml.txt trong môi trường Python tương thích.")
+            st.caption(unavailable_reason)
         history_window = st.select_slider("Lịch sử trên biểu đồ", ["90 ngày", "180 ngày", "Toàn bộ"], value="180 ngày")
         st.caption("Bộ lọc khu vực áp dụng cho các trang phân tích; dự báo được tính đến ngày cuối của train.csv.")
 
@@ -1068,32 +1088,34 @@ def _render_rossmann(data):
     mean_day_sales = sum(filtered_totals.values()) / max(1, end - start + 1)
     ranked = sorted(filtered_totals.items(), key=lambda item: item[1], reverse=True)
 
-    contexts = store_contexts(selected_store)
+    history_start = contiguous_start(selected_store["observed"])
+    model_dates = dates[history_start:]
+    model_values = selected_store["sales"][history_start:]
+    contexts = store_contexts(selected_store)[history_start:]
     weekday_open = {}
     for weekday in range(7):
-        observed = [selected_store["open"][i] for i, day in enumerate(dates) if day.weekday() == weekday]
+        observed = [ctx["open"] for day, ctx in zip(model_dates, contexts) if day.weekday() == weekday]
         weekday_open[weekday] = int(sum(observed) >= len(observed) / 2) if observed else 1
-    horizon = min(horizon, max(1, len(dates) - 7))
-    final_train_date = dates[-1]
-    test_dates = [day for day in data["test_dates"] if day > final_train_date]
-    future_dates = test_dates[:horizon]
-    while len(future_dates) < horizon:
-        next_day = future_dates[-1] + timedelta(days=1) if future_dates else final_train_date + timedelta(days=1)
-        future_dates.append(next_day)
+    horizon = min(horizon, max(1, len(model_dates) - 7))
+    final_train_date = model_dates[-1]
+    future_dates = [final_train_date + timedelta(days=i) for i in range(1, horizon + 1)]
+    if history_start:
+        st.info(f"Huấn luyện trên {len(model_dates)} ngày liên tục gần nhất; không coi ngày thiếu bản ghi là doanh thu bằng 0.")
     future_contexts = [data["future_context"].get((store_id, day),
                        {"open": weekday_open[day.weekday()], "promo": 0, "state_holiday": 0, "school_holiday": 0})
                        for day in future_dates]
-    evaluation = _cached_evaluation(dates, selected_store["sales"], contexts, horizon, future_dates, future_contexts)
+    evaluation = _cached_evaluation(model_dates, model_values, contexts, horizon, future_dates, future_contexts)
     results = evaluation["results"]
-    best_model = min(results, key=lambda name: results[name]["metrics"]["rmspe"])
-    selected_model = best_model if model_choice == "Tự chọn theo RMSPE" else model_choice
+    ranked_models, selection_metric = rank_models({name: result["metrics"] for name, result in results.items()}, "rmspe")
+    best_model = ranked_models[0]
+    selected_model = best_model if model_choice == "Tự chọn theo kết quả kiểm định" else model_choice
     selected = results[selected_model]
     store_info = data["metadata"].get(store_id, {})
     store_label = f"Cửa hàng {store_id} · {store_info.get('City', '—')} · loại {store_info.get('StoreType', '—')}"
     visible_days = {"90 ngày": 90, "180 ngày": 180, "Toàn bộ": len(dates)}[history_window]
     rossmann_trend_assessment = _trend_assessment(group_sales, group_dates, lambda value: f"{value:,.0f}", "doanh thu")
     rossmann_group_assessment = _group_assessment(filtered_totals.items(), "cửa hàng", lambda value: f"{value:,.0f}")
-    recent_sales = selected_store["sales"][-min(horizon, len(selected_store["sales"])):]
+    recent_sales = model_values[-horizon:]
     recent_sales_average = sum(recent_sales) / len(recent_sales) if recent_sales else 0
     future_sales_average = sum(selected["forecast"]) / len(selected["forecast"]) if selected["forecast"] else 0
     rossmann_forecast_assessment = (f"Cửa hàng {store_id} dự báo bình quân {future_sales_average:,.0f} mỗi ngày, "
@@ -1109,7 +1131,7 @@ def _render_rossmann(data):
             st.metric("Doanh thu trong kỳ", f"{sum(filtered_totals.values()):,.0f}", f"{len(active_ids):,} cửa hàng có bán", border=True)
             st.metric("Doanh thu bình quân / ngày", f"{mean_day_sales:,.0f}", filters["frequency"], border=True)
             st.metric(f"Dự báo {horizon} ngày · {store_id}", f"{sum(selected['forecast']):,.0f}", selected_model, border=True)
-            st.metric("RMSPE kiểm tra", f"{selected['metrics']['rmspe']:.1f}%", f"WAPE {selected['metrics']['wape']:.1f}%", border=True)
+            st.metric("RMSPE kiểm tra", percent_text(selected["metrics"]["rmspe"]), f"WAPE {percent_text(selected['metrics']['wape'])}", border=True)
         left, right = st.columns([1.6, 1])
         with left, st.container(border=True):
             st.subheader(f"Xu hướng doanh thu · {filters['frequency'].lower()}")
@@ -1130,7 +1152,7 @@ def _render_rossmann(data):
         with st.container(border=True):
             st.subheader("Đánh giá nhanh")
             st.markdown(f"- **Xu hướng:** {rossmann_trend_assessment}\n- **Cơ cấu cửa hàng:** {rossmann_group_assessment}\n- **Dự báo:** {rossmann_forecast_assessment}")
-            st.caption(f"WAPE holdout của mô hình {selected_model} là {selected['metrics']['wape']:.1f}%; số liệu mô tả dùng phạm vi ngày và cửa hàng đã lọc.")
+            st.caption(f"WAPE holdout của mô hình {selected_model} là {percent_text(selected['metrics']['wape'])}; số liệu mô tả dùng phạm vi ngày và cửa hàng đã lọc.")
 
     def trends_page():
         _page_header("Xu hướng", "Chọn chỉ tiêu và mức gộp để xem hành vi bán hàng theo thời gian.")
@@ -1279,20 +1301,20 @@ def _render_rossmann(data):
         scores = selected_result["metrics"]
         with st.container(horizontal=True):
             st.metric("Tổng doanh thu dự báo", f"{sum(selected_result['forecast']):,.0f}", selected_model, border=True)
-            st.metric("RMSPE", f"{scores['rmspe']:.2f}%", f"WAPE {scores['wape']:.2f}%", border=True)
+            st.metric("RMSPE", percent_text(scores["rmspe"], digits=2), f"WAPE {percent_text(scores['wape'], digits=2)}", border=True)
             st.metric("MAE", f"{scores['mae']:,.0f}", f"RMSE {scores['rmse']:,.0f}", border=True)
             st.metric("Holdout theo thời gian", f"{evaluation['holdout']} ngày", "không xáo trộn dữ liệu", border=True)
         with st.container(border=True):
             st.subheader("Thực tế, kiểm tra và tương lai")
-            st.html(_rossmann_line_chart(dates, selected_store["sales"], evaluation["validation_dates"],
+            st.html(_rossmann_line_chart(model_dates, model_values, evaluation["validation_dates"],
                                          selected_result["validation"], future_dates, selected_result["forecast"], visible_days))
         score_rows = []
-        for name, result in sorted(results.items(), key=lambda item: item[1]["metrics"]["rmspe"]):
-            metric = result["metrics"]
-            score_rows.append([name, f"{metric['rmspe']:.2f}%", f"{metric['wape']:.2f}%", f"{metric['mae']:,.0f}", f"{metric['rmse']:,.0f}"])
+        for name in ranked_models:
+            metric = results[name]["metrics"]
+            score_rows.append([name, percent_text(metric["rmspe"], digits=2), percent_text(metric["wape"], digits=2), f"{metric['mae']:,.0f}", f"{metric['rmse']:,.0f}"])
         st.subheader("So sánh mô hình trên kỳ holdout")
-        st.html(_rossmann_table(["Mô hình", "RMSPE ↓", "WAPE", "MAE", "RMSE"], score_rows))
-        st.caption(f"Tự chọn: {best_model}, có RMSPE thấp nhất trên kỳ holdout. RMSPE có thể nhạy với ngày doanh thu thấp.")
+        st.html(_rossmann_table(["Mô hình", "RMSPE", "WAPE", "MAE", "RMSE"], score_rows))
+        st.caption(f"Tự chọn: {best_model}, theo {selection_metric.upper()} thấp nhất trên cùng kỳ holdout. Đây là kỳ chọn mô hình, không phải kiểm tra độc lập sau lựa chọn.")
         if "importance" in selected_result:
             st.subheader("Biến mô hình sử dụng nhiều")
             st.html(_importance_chart(selected_result["importance"]))
@@ -1306,9 +1328,9 @@ def _render_rossmann(data):
         _page_header("Dữ liệu & phương pháp", "Thông tin nguồn, độ phủ và hướng dẫn đọc kết quả.")
         st.markdown(f"- **Nguồn:** Kaggle Rossmann Store Sales.\n- **Dữ liệu huấn luyện:** {data['rows']:,} dòng, {len(data['stores']):,} cửa hàng.\n- **Thời gian:** {dates[0]:%d/%m/%Y} – {dates[-1]:%d/%m/%Y}.\n- **Phạm vi lọc:** {len(store_ids):,} cửa hàng, {start_date:%d/%m/%Y} – {end_date:%d/%m/%Y}.\n- **Cửa hàng dự báo:** {store_label}.")
         st.subheader("Các mô hình")
-        st.markdown("- **Seasonal baseline:** lấy doanh thu cùng ngày trong tuần gần nhất.\n- **Linear Regression:** dùng độ trễ, trung bình trượt, ngày trong tuần/tháng, trạng thái mở cửa, promo và ngày lễ.\n- **Random Forest:** mô hình cây rừng hồi quy cài đặt bằng Python cơ bản để chạy trong môi trường hiện tại.")
+        st.markdown("- **Seasonal baseline:** lấy doanh thu cùng ngày trong tuần gần nhất.\n- **Linear Regression:** dùng độ trễ, trung bình trượt, ngày trong tuần/tháng, trạng thái mở cửa, promo và ngày lễ.\n- **Random Forest:** mô hình cây rừng hồi quy cài đặt bằng Python cơ bản để chạy trong môi trường hiện tại.\n- **Decision Tree Regression, SVR:** scikit-learn; SVR chuẩn hóa đặc trưng và mục tiêu trên tập huấn luyện.")
         st.subheader("Giới hạn khi diễn giải")
-        st.markdown("Dữ liệu Rossmann là dữ liệu bán lẻ tại Đức và doanh thu trong bộ dữ liệu gốc không phải đơn vị tiền tệ được chuẩn hóa. Dự báo là ước lượng từ lịch sử; chất lượng tương lai có thể khác kỳ holdout. Bộ lọc ngày dùng cho phân tích lịch sử; mô hình dự báo được huấn luyện trên toàn bộ chuỗi của cửa hàng đã chọn.")
+        st.markdown(f"Dữ liệu Rossmann là dữ liệu bán lẻ tại Đức và doanh thu trong bộ dữ liệu gốc không phải đơn vị tiền tệ được chuẩn hóa. Dự báo là ước lượng từ lịch sử; chất lượng tương lai có thể khác kỳ holdout. Bộ lọc ngày dùng cho phân tích lịch sử; mô hình dự báo được huấn luyện trên đoạn liên tục gần nhất của cửa hàng đã chọn, gồm {len(model_dates)} ngày từ {model_dates[0]:%d/%m/%Y} đến {model_dates[-1]:%d/%m/%Y}.")
         if data["test_dates"]:
             st.success(f"Đã đọc lịch test.csv đến {data['test_dates'][-1]:%d/%m/%Y}.")
         else:
@@ -1327,8 +1349,13 @@ def _render_rossmann(data):
 
 def _render_uploaded_pages(data, frequency, horizon, model_name, target):
     dates, values = make_series(data, frequency, target)
-    validation_dates, validation_predictions, future_dates, future_predictions, metrics = train_forecast(
-        dates, values, frequency, horizon, model_name)
+    extra_names, _ = extra_model_status()
+    model_results = {name: train_forecast(dates, values, frequency, horizon, name)
+                     for name in ("Naive baseline", "Linear Regression", "Random Forest", *extra_names)}
+    ranked_models, selection_metric = rank_models({name: result[4] for name, result in model_results.items()}, "wape")
+    best_model = ranked_models[0]
+    model_name = best_model if model_name == "Tự chọn theo kết quả kiểm định" else model_name
+    validation_dates, validation_predictions, future_dates, future_predictions, metrics = model_results[model_name]
     total_revenue = sum(data["country_revenue"].values())
     total_quantity = sum(data["country_quantity"].values())
     selected_market_values = data["country_revenue"] if target == "Revenue" else data["country_quantity"]
@@ -1362,7 +1389,7 @@ def _render_uploaded_pages(data, frequency, horizon, model_name, target):
             else:
                 st.metric("Đơn hàng / dòng hợp lệ", f"{data['orders']:,}", border=True)
             st.metric(f"Dự báo {horizon} kỳ", format_value(prediction_total), model_name, border=True)
-            st.metric("Độ khớp kiểm tra (1 − WAPE)", f"{max(0.0, 1 - metrics['wape']):.1%}", f"MAE {format_value(metrics['mae'])}", border=True)
+            st.metric("WAPE kiểm tra", percent_text(metrics["wape"], scale=100), f"MAE {format_value(metrics['mae'])}", border=True)
         with st.container(border=True):
             st.subheader(f"{target_label} thực tế và dự báo")
             st.html(_line_chart(dates, values, validation_dates, validation_predictions, future_dates, future_predictions, target, money_format, target_label))
@@ -1374,13 +1401,13 @@ def _render_uploaded_pages(data, frequency, horizon, model_name, target):
             st.html(_country_chart(chart_data, format_value))
         with b, st.container(border=True):
             st.subheader("Chất lượng kiểm tra")
-            st.metric("WAPE", f"{metrics['wape']:.1%}")
+            st.metric("WAPE", percent_text(metrics["wape"], scale=100))
             st.metric("RMSE", format_value(metrics["rmse"]))
             st.caption(f"Đánh giá trên {metrics['holdout']} kỳ cuối theo thời gian.")
         with st.container(border=True):
             st.subheader("Đánh giá nhanh")
             st.markdown(f"- **Xu hướng:** {trend_assessment}\n- **Cơ cấu nhóm:** {group_assessment}\n- **Dự báo:** {forecast_comparison}")
-            st.caption(f"Trong kỳ kiểm tra, WAPE là {metrics['wape']:.1%}; tổng sai số tuyệt đối tương đương khoảng {metrics['wape']:.1%} tổng giá trị thực tế ở các kỳ holdout.")
+            st.caption(f"WAPE trên kỳ kiểm định: {percent_text(metrics['wape'], scale=100)}. N/A khi tổng giá trị tuyệt đối thực tế bằng 0.")
 
     def trends_page():
         _page_header("Xu hướng", "Xem lịch sử bán hàng và các kỳ gần nhất.")
@@ -1488,12 +1515,19 @@ def _render_uploaded_pages(data, frequency, horizon, model_name, target):
         _page_header("Dự báo", f"{model_name} · {horizon} kỳ · {frequency.lower()}.")
         with st.container(horizontal=True):
             st.metric(f"Tổng dự báo {target_label.lower()}", format_value(prediction_total), border=True)
-            st.metric("WAPE kiểm tra", f"{metrics['wape']:.1%}", f"Holdout {metrics['holdout']} kỳ", border=True)
+            st.metric("WAPE kiểm tra", percent_text(metrics["wape"], scale=100), f"Holdout {metrics['holdout']} kỳ", border=True)
             st.metric("MAE", format_value(metrics["mae"]), border=True)
             st.metric("RMSE", format_value(metrics["rmse"]), border=True)
         with st.container(border=True):
             st.subheader("Thực tế, kiểm tra và dự báo")
             st.html(_line_chart(dates, values, validation_dates, validation_predictions, future_dates, future_predictions, target, money_format, target_label))
+        st.subheader("So sánh mô hình trên cùng kỳ holdout")
+        comparison_rows = []
+        for name in ranked_models:
+            m = model_results[name][4]
+            comparison_rows.append([name, percent_text(m["wape"], scale=100), format_value(m["mae"]), format_value(m["rmse"])])
+        st.html(_rossmann_table(["Mô hình", "WAPE", "MAE", "RMSE"], comparison_rows))
+        st.caption(f"Tự chọn: {best_model}, theo {selection_metric.upper()} thấp nhất. Holdout dùng chọn mô hình, không phải kiểm tra độc lập.")
         rows = [[day.isoformat(), format_value(value)] for day, value in zip(future_dates, future_predictions)]
         st.html(_rossmann_table(["Ngày bắt đầu kỳ", f"{target_label} dự báo"], rows))
         csv_lines = ["Date,Forecast"] + [f"{day.isoformat()},{value:.2f}" for day, value in zip(future_dates, future_predictions)]
@@ -1505,7 +1539,7 @@ def _render_uploaded_pages(data, frequency, horizon, model_name, target):
         st.markdown(f"- **Nguồn:** {data.get('source', 'tệp tải lên')}.\n- **Dòng hợp lệ:** {data['rows']:,}.\n- **Tổng {target_label}:** {format_value(target_total)}.\n- **Tổng {data.get('quantity_label', 'số lượng')}:** {total_quantity:,.0f}.\n- **Số nhóm:** {len(selected_market_values):,}.\n- **Chỉ tiêu dự báo:** {target_label}; gộp theo {frequency.lower()}.")
         st.subheader("Quy trình đánh giá")
         st.markdown(f"Mô hình **{model_name}** được kiểm tra trên {metrics['holdout']} kỳ cuối theo thời gian. WAPE tính tổng sai số tuyệt đối chia tổng giá trị thực tế; MAE và RMSE dùng cùng đơn vị với chỉ tiêu.")
-        st.warning("Đánh giá dùng các kỳ cuối trong file đã tải lên. Dự báo ngoại suy có thể kém tin cậy khi tương lai có xu hướng hoặc mùa vụ chưa xuất hiện trong lịch sử.")
+        st.warning("Các kỳ không có giao dịch được giả định bằng 0; chỉ dùng giả định này với dữ liệu giao dịch đầy đủ. Các kỳ biên có thể chưa trọn vẹn. Dự báo ngoại suy có thể kém tin cậy khi tương lai có xu hướng hoặc mùa vụ chưa xuất hiện trong lịch sử.")
 
     _st_navigation([
         st.Page(overview_page, title="Tổng quan", icon=":material/dashboard:", default=True),
@@ -1635,7 +1669,11 @@ def main():
             choices = {"Ngày": [7, 14, 30], "Tuần": [4, 8, 12], "Tháng": [1, 2, 3]}[frequency]
             horizon = st.selectbox("Số kỳ dự báo", choices, index=len(choices) - 1,
                                    format_func=lambda value: f"{value} kỳ")
-            model_name = st.selectbox("Mô hình", ["Linear Regression", "Random Forest"])
+            extra_names, unavailable_reason = extra_model_status()
+            model_name = st.selectbox("Mô hình", ["Tự chọn theo kết quả kiểm định", "Naive baseline", "Linear Regression", "Random Forest", *extra_names])
+            if unavailable_reason:
+                st.warning("DT và SVR chưa khả dụng; cài requirements-ml.txt trong môi trường Python tương thích.")
+                st.caption(unavailable_reason)
 
         with st.spinner("Đang xử lý các cột đã chọn…"):
             data = _aggregate_uploaded_data(headers, rows, date_column, metric_column, quantity_column,
@@ -1648,13 +1686,14 @@ def main():
                                   format_func=lambda value: data["metric_label"] if value == "Revenue" else quantity_column,
                                   key="upload_forecast_target")
         required_periods = len(make_series(data, frequency, target)[0])
-        if required_periods < 15:
-            st.warning(f"Sau khi tổng hợp còn {required_periods} kỳ. Cần ít nhất 15 kỳ theo mức gộp đã chọn; thử chọn Ngày hoặc Tuần nếu dữ liệu có đủ ngày.")
+        min_periods = minimum_periods(max(_lags(frequency)[0]), horizon)
+        if required_periods < min_periods:
+            st.warning(f"Sau khi tổng hợp còn {required_periods} kỳ. Cần ít nhất {min_periods} kỳ cho độ trễ và holdout đã chọn; thử mức tổng hợp khác.")
             return
         _render_uploaded_pages(data, frequency, horizon, model_name, target)
     except Exception as exc:
         st.warning("Chưa thể phân tích bảng đã chọn.", icon=":material/warning:")
-        st.write("Chọn bảng lịch sử (thường là `train.csv`), rồi kiểm tra cột ngày, cột số cần dự báo và định dạng ngày. Dữ liệu cần có ít nhất 15 kỳ sau khi tổng hợp.")
+        st.write("Chọn bảng lịch sử (thường là `train.csv`), rồi kiểm tra cột ngày, cột số cần dự báo và định dạng ngày. Số kỳ tối thiểu phụ thuộc độ trễ và thời hạn dự báo.")
         st.caption(f"Chi tiết: {exc}")
 
 

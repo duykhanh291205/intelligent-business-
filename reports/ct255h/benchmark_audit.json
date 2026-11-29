@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "dataset_rows": 1017209,
+  "dataset_stores": 1115,
+  "store_history_days": 942,
+  "training_samples_before_validation": 830,
+  "prediction_rows": 420,
+  "metric_checks": 40,
+  "python": "3.11.9",
+  "streamlit": "1.67.0",
+  "scikit_learn": "1.8.0",
+  "method": "Separate arithmetic over raw forecasts, compared to saved benchmark JSON at 1e-12 relative tolerance"
+}

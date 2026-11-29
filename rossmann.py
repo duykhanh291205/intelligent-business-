@@ -7,6 +7,7 @@ from io import StringIO
 import csv
 import math
 import random
+from forecast_models import extra_model_status, fit_extra, predict_extra, score
 
 
 FEATURE_NAMES = [
@@ -79,7 +80,7 @@ def load_rossmann(train_payload: bytes, stores_payload: bytes | None = None,
         store_id: {
             "sales": [0.0] * len(dates), "open": [0] * len(dates), "promo": [0] * len(dates),
             "state_holiday": [0] * len(dates), "school_holiday": [0] * len(dates),
-            "customers": [0.0] * len(dates),
+            "customers": [0.0] * len(dates), "observed": [False] * len(dates),
         }
         for store_id in store_ids
     }
@@ -92,10 +93,14 @@ def load_rossmann(train_payload: bytes, stores_payload: bytes | None = None,
         if not day or store_id not in store_data:
             continue
         index = (day - first_day).days
-        sales = max(0.0, _float(row.get("Sales")))
+        raw_sales = _float(row.get("Sales"), None)
+        if raw_sales is None or not math.isfinite(raw_sales):
+            continue
+        sales = max(0.0, raw_sales)
         opened = _flag(row.get("Open"), 1)
         promo = _flag(row.get("Promo"))
         data = store_data[store_id]
+        data["observed"][index] = True
         data["sales"][index] = sales
         data["open"][index] = opened
         data["promo"][index] = promo
@@ -268,7 +273,9 @@ def _model_importance(model, name: str) -> list[dict]:
 def _predict_model(model, row: list[float], name: str) -> float:
     if name == "Linear Regression":
         return _predict_linear(model, row)
-    return sum(_tree_predict(tree, row) for tree in model) / len(model)
+    if name == "Random Forest":
+        return sum(_tree_predict(tree, row) for tree in model) / len(model)
+    return predict_extra(model, row)
 
 
 def _rollout(model, name: str, history: list[float], dates: list[date], contexts: list[dict]):
@@ -291,14 +298,7 @@ def _baseline(history: list[float], contexts: list[dict]) -> list[float]:
 
 
 def _score(actual: list[float], predicted: list[float]) -> dict:
-    errors = [abs(a - p) for a, p in zip(actual, predicted)]
-    nonzero = [(a, p) for a, p in zip(actual, predicted) if a > 0]
-    rmspe = math.sqrt(sum(((a - p) / a) ** 2 for a, p in nonzero) / len(nonzero)) * 100 if nonzero else 0.0
-    denominator = sum(abs(value) for value in actual)
-    wape = sum(errors) / denominator * 100 if denominator else 0.0
-    return {"mae": sum(errors) / len(errors),
-            "rmse": math.sqrt(sum((a - p) ** 2 for a, p in zip(actual, predicted)) / len(errors)),
-            "wape": wape, "rmspe": rmspe}
+    return score(actual, predicted, percent_scale=100)
 
 
 def evaluate_and_forecast(dates: list[date], values: list[float], contexts: list[dict],
@@ -324,18 +324,23 @@ def evaluate_and_forecast(dates: list[date], values: list[float], contexts: list
         "validation": _baseline(values[:split], validation_contexts),
         "forecast": _baseline(values, future_contexts),
     }}
-    for name in ("Linear Regression", "Random Forest"):
+    extras, _ = extra_model_status()
+    for name in ("Linear Regression", "Random Forest", *extras):
         if name == "Linear Regression":
             validation_model = _fit_linear(x_train, y_train)
             final_model = _fit_linear(x, y)
-        else:
+        elif name == "Random Forest":
             validation_model = _fit_forest(x_train, y_train)
             final_model = _fit_forest(x, y)
+        else:
+            validation_model = fit_extra(name, x_train, y_train)
+            final_model = fit_extra(name, x, y)
         results[name] = {
             "validation": _rollout(validation_model, name, values[:split], validation_dates, validation_contexts),
             "forecast": _rollout(final_model, name, values, future_dates, future_contexts),
-            "importance": _model_importance(final_model, name),
         }
+        if name in ("Linear Regression", "Random Forest"):
+            results[name]["importance"] = _model_importance(final_model, name)
     for result in results.values():
         result["metrics"] = _score(actual, result["validation"])
     return {"validation_dates": validation_dates, "actual": actual, "forecast_dates": future_dates,

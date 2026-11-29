@@ -1,0 +1,67 @@
+{
+  "steps": [
+    {
+      "name": "Rossmann full train.csv and store.csv upload, overview",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann page Xu hướng",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann page Khám phá biểu đồ",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann page Cửa hàng",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann page Khuyến mãi",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann page Dữ liệu & phương pháp",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann page Dự báo",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann chart image decoded and visible",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann select Seasonal baseline, 42-day CSV forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann select Linear Regression, 42-day CSV forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann select Random Forest, 42-day CSV forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann select Decision Tree Regression, 42-day CSV forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann select SVR, 42-day CSV forecast",
+      "status": "PASS"
+    },
+    {
+      "name": "Rossmann automatic holdout selection",
+      "status": "PASS"
+    },
+    {
+      "name": "Store 13 missing history uses 212-day contiguous segment, documented correctly",
+      "status": "PASS"
+    }
+  ],
+  "console_errors": [],
+  "comparison": "Mô hình\tRMSPE\tWAPE\tMAE\tRMSE\nLinear Regression\t10.76%\t8.64%\t325\t420\nDecision Tree Regression\t11.21%\t8.25%\t311\t433\nSVR\t12.26%\t10.51%\t396\t505\nRandom Forest\t15.64%\t12.90%\t486\t621\nSeasonal baseline\t19.18%\t15.44%\t581\t726",
+  "status": "PASS"
+}
