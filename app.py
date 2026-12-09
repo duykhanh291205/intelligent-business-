@@ -7,6 +7,7 @@ from html import escape
 from io import BytesIO, StringIO
 import csv
 import math
+import os
 import random
 import re
 import unicodedata
@@ -16,6 +17,7 @@ import zipfile
 import streamlit as st
 from forecast_models import extra_model_status, fit_extra, predict_extra, score, rank_models, percent_text, minimum_periods, contiguous_start
 from rossmann import evaluate_and_forecast, is_rossmann_csv, load_rossmann, promotion_summary, store_contexts, weekday_summary
+from postgres_source import load_postgres_rossmann
 
 
 st.set_page_config(page_title="SalesPulse | Dự báo bán hàng", page_icon=":material/monitoring:", layout="wide")
@@ -1070,7 +1072,7 @@ def _render_rossmann(data):
             st.warning("DT và SVR chưa khả dụng; cài requirements-ml.txt trong môi trường Python tương thích.")
             st.caption(unavailable_reason)
         history_window = st.select_slider("Lịch sử trên biểu đồ", ["90 ngày", "180 ngày", "Toàn bộ"], value="180 ngày")
-        st.caption("Bộ lọc khu vực áp dụng cho các trang phân tích; dự báo được tính đến ngày cuối của train.csv.")
+        st.caption("Bộ lọc khu vực áp dụng cho các trang phân tích; dự báo được tính đến ngày cuối dữ liệu lịch sử.")
 
     dates = data["dates"]
     store_ids = filters["stores"]
@@ -1126,7 +1128,7 @@ def _render_rossmann(data):
 
     def overview_page():
         _page_header("SalesPulse · Tổng quan", "Bức tranh bán hàng cho phạm vi bộ lọc đang chọn.")
-        st.caption(f"Nguồn: Kaggle Rossmann Store Sales · {start_date:%d/%m/%Y} – {end_date:%d/%m/%Y} · {len(store_ids):,} cửa hàng")
+        st.caption(f"Nguồn: {data.get('source', 'Kaggle Rossmann Store Sales')} · {start_date:%d/%m/%Y} – {end_date:%d/%m/%Y} · {len(store_ids):,} cửa hàng")
         with st.container(horizontal=True):
             st.metric("Doanh thu trong kỳ", f"{sum(filtered_totals.values()):,.0f}", f"{len(active_ids):,} cửa hàng có bán", border=True)
             st.metric("Doanh thu bình quân / ngày", f"{mean_day_sales:,.0f}", filters["frequency"], border=True)
@@ -1296,7 +1298,10 @@ def _render_rossmann(data):
     def forecast_page():
         _page_header("Dự báo & đánh giá mô hình", f"Dự báo {horizon} ngày cho {store_label}.")
         if not data["test_dates"]:
-            st.info("Đã dùng lịch ngày trong tuần để tạo dự báo. Nạp thêm test.csv để bổ sung promo và ngày lễ tương lai.", icon=":material/info:")
+            if data.get("source", "").startswith("PostgreSQL"):
+                st.info("Cơ sở dữ liệu chưa có lịch tương lai. Dự báo suy ra lịch mở cửa theo thứ trong tuần, mặc định không có promo và ngày lễ.", icon=":material/info:")
+            else:
+                st.info("Đã dùng lịch ngày trong tuần để tạo dự báo. Nạp thêm test.csv để bổ sung promo và ngày lễ tương lai.", icon=":material/info:")
         selected_result = results[selected_model]
         scores = selected_result["metrics"]
         with st.container(horizontal=True):
@@ -1326,7 +1331,7 @@ def _render_rossmann(data):
 
     def data_page():
         _page_header("Dữ liệu & phương pháp", "Thông tin nguồn, độ phủ và hướng dẫn đọc kết quả.")
-        st.markdown(f"- **Nguồn:** Kaggle Rossmann Store Sales.\n- **Dữ liệu huấn luyện:** {data['rows']:,} dòng, {len(data['stores']):,} cửa hàng.\n- **Thời gian:** {dates[0]:%d/%m/%Y} – {dates[-1]:%d/%m/%Y}.\n- **Phạm vi lọc:** {len(store_ids):,} cửa hàng, {start_date:%d/%m/%Y} – {end_date:%d/%m/%Y}.\n- **Cửa hàng dự báo:** {store_label}.")
+        st.markdown(f"- **Nguồn:** {data.get('source', 'Kaggle Rossmann Store Sales')}.\n- **Dữ liệu huấn luyện:** {data['rows']:,} dòng, {len(data['stores']):,} cửa hàng.\n- **Thời gian:** {dates[0]:%d/%m/%Y} – {dates[-1]:%d/%m/%Y}.\n- **Phạm vi lọc:** {len(store_ids):,} cửa hàng, {start_date:%d/%m/%Y} – {end_date:%d/%m/%Y}.\n- **Cửa hàng dự báo:** {store_label}.")
         st.subheader("Các mô hình")
         st.markdown("- **Seasonal baseline:** lấy doanh thu cùng ngày trong tuần gần nhất.\n- **Linear Regression:** dùng độ trễ, trung bình trượt, ngày trong tuần/tháng, trạng thái mở cửa, promo và ngày lễ.\n- **Random Forest:** mô hình cây rừng hồi quy cài đặt bằng Python cơ bản để chạy trong môi trường hiện tại.\n- **Decision Tree Regression, SVR:** scikit-learn; SVR chuẩn hóa đặc trưng và mục tiêu trên tập huấn luyện.")
         st.subheader("Giới hạn khi diễn giải")
@@ -1334,7 +1339,7 @@ def _render_rossmann(data):
         if data["test_dates"]:
             st.success(f"Đã đọc lịch test.csv đến {data['test_dates'][-1]:%d/%m/%Y}.")
         else:
-            st.warning("Chưa có test.csv; lịch promo/ngày lễ tương lai được đặt mặc định.")
+            st.warning("Chưa có lịch tương lai; trạng thái mở cửa được suy ra theo thứ trong tuần, promo và ngày lễ được đặt mặc định.")
 
     pages = [
         st.Page(overview_page, title="Tổng quan", icon=":material/dashboard:", default=True),
@@ -1550,15 +1555,58 @@ def _render_uploaded_pages(data, frequency, horizon, model_name, target):
         st.Page(data_page, title="Dữ liệu & phương pháp", icon=":material/database:")])
 
 
+def _render_database_source():
+    loaded = st.session_state.get("postgres_data")
+    with st.sidebar.expander("Kết nối PostgreSQL", expanded=loaded is None):
+        with st.form("postgres_connection"):
+            host = st.text_input("Máy chủ", value=os.environ.get("PGHOST", "127.0.0.1"))
+            port = st.number_input("Cổng", min_value=1, max_value=65535,
+                                   value=int(os.environ.get("PGPORT", "5432")), step=1)
+            database = st.text_input("Tên cơ sở dữ liệu", value=os.environ.get("PGDATABASE", "salespulse"))
+            user = st.text_input("Tên người dùng", value=os.environ.get("PGUSER", ""))
+            password = st.text_input("Mật khẩu", type="password")
+            submitted = st.form_submit_button("Kết nối và đọc dữ liệu")
+    refresh = st.sidebar.button("Cập nhật dữ liệu", disabled=loaded is None)
+    if submitted or refresh:
+        options = {"host": host, "port": int(port), "dbname": database, "user": user, "password": password}
+        if refresh:
+            options = st.session_state["postgres_connection_options"]
+        st.session_state.pop("postgres_data", None)
+        try:
+            with st.spinner("Đang truy vấn PostgreSQL…"):
+                loaded = load_postgres_rossmann(**options)
+            st.session_state["postgres_data"] = loaded
+            st.session_state["postgres_connection_options"] = options
+        except ImportError:
+            st.error("Cần cài requirements-db.txt để kết nối PostgreSQL.")
+            return
+        except Exception:
+            st.error("Không thể đọc PostgreSQL. Kiểm tra kết nối, quyền SELECT và ba bảng stores, sales_history, future_calendar.")
+            return
+        st.rerun()
+    if loaded is None:
+        _page_header("SalesPulse · Kết nối dữ liệu", "Đọc dữ liệu bán hàng trực tiếp từ PostgreSQL.")
+        st.info("Nhập thông tin kết nối ở thanh bên rồi chọn Kết nối và đọc dữ liệu.")
+        return
+    st.caption(f"PostgreSQL · {loaded['rows']:,} dòng lịch sử · {len(loaded['stores']):,} cửa hàng")
+    _render_rossmann(loaded)
+
+
 def main():
     with st.sidebar:
         st.markdown("## :material/monitoring: SalesPulse")
         st.caption("Dự báo doanh thu và hỗ trợ quyết định bán lẻ")
-        uploads = st.file_uploader("Tải dữ liệu bán hàng", type=["csv", "zip", "xlsx"],
+        source = st.radio("Nguồn dữ liệu", ["PostgreSQL", "Tệp CSV/XLSX/ZIP"])
+        uploads = []
+        if source == "Tệp CSV/XLSX/ZIP":
+            uploads = st.file_uploader("Tải dữ liệu bán hàng", type=["csv", "zip", "xlsx"],
                                   accept_multiple_files=True,
                                   help="CSV/XLSX hoặc ZIP, kể cả ZIP lồng nhau. Với bộ nhiều bảng, hãy chọn bảng có cột ngày và doanh số/số lượng; Rossmann được nhận diện tự động.")
-        st.caption("Không chọn sẵn bộ dữ liệu. File của bạn sẽ là nguồn phân tích.")
+            st.caption("Không chọn sẵn bộ dữ liệu. File của bạn sẽ là nguồn phân tích.")
 
+    if source == "PostgreSQL":
+        _render_database_source()
+        return
     uploads = uploads or []
     rossmann_files = _get_uploaded_rossmann(uploads)
     use_rossmann_mode = bool(rossmann_files)

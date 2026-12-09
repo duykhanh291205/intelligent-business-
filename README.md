@@ -1,5 +1,23 @@
 # SalesPulse — dashboard dự báo bán hàng linh hoạt
 
+## Đọc trực tiếp từ PostgreSQL
+
+Cài `requirements-db.txt`, sau đó khởi động Streamlit như hướng dẫn bên dưới. Ở thanh bên, chọn **PostgreSQL**, nhập thông tin kết nối và nhấn **Kết nối và đọc dữ liệu**. Nút **Cập nhật dữ liệu** truy vấn lại database. Tài khoản ứng dụng cần quyền SELECT trên ba bảng `public.stores`, `public.sales_history`, `public.future_calendar`. Mỗi lần đọc sử dụng một giao dịch chỉ đọc với snapshot nhất quán.
+
+Tạo database riêng bằng công cụ quản trị PostgreSQL, cấu hình các biến môi trường chuẩn `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` cho tài khoản nhập dữ liệu, rồi chạy các lệnh sau trong thư mục dự án.
+
+```powershell
+python -m pip install -r requirements-db.txt
+python import_postgres.py --train path\to\train.csv --stores path\to\store.csv
+python -m streamlit run app.py
+```
+
+Script tạo cấu trúc trong `database/schema.sql` và nạp dữ liệu thật bằng COPY. Nhập lại cập nhật các khóa đã tồn tại. Toàn bộ lượt nhập được rollback nếu gặp dữ liệu lỗi. CSV phải giữ đúng tên và thứ tự cột Rossmann gốc. Có thể thêm `--test path\to\test.csv` khi có lịch tương lai thực tế. Khi bảng lịch trống, ứng dụng suy ra lịch mở cửa theo thứ và mặc định không có khuyến mãi/ngày lễ. Không cần tải CSV lên giao diện khi đọc PostgreSQL.
+
+Thông tin kết nối từ giao diện chỉ được giữ trong phiên người dùng. Không đưa mật khẩu vào source hoặc báo cáo. Dùng tài khoản có quyền ghi cho bước nhập và tài khoản chỉ đọc cho ứng dụng. Nhánh **Tệp CSV/XLSX/ZIP** tiếp tục hỗ trợ các dữ liệu tải lên.
+
+Kiểm thử PostgreSQL cần một database riêng tên `salespulse_test`. Đặt `TEST_DATABASE_URL` trỏ tới database này rồi chạy `python -m unittest discover -s tests -v`. Bộ integration test xóa dữ liệu trong database kiểm thử này. Khi thiếu biến môi trường, các test PostgreSQL được đánh dấu bỏ qua.
+
 SalesPulse phân tích và dự báo dữ liệu bán hàng do người dùng tải lên. Ứng dụng không tự nạp bộ dữ liệu mẫu cố định. Giao diện xây bằng Streamlit. Baseline, Linear Regression và Random Forest dùng Python cơ bản. Cài `requirements-ml.txt` để bổ sung Decision Tree Regression và SVR bằng scikit-learn.
 
 ## Nạp dữ liệu

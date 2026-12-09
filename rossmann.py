@@ -40,7 +40,7 @@ def _float(value, default=0.0) -> float:
 
 
 def _flag(value, default=0) -> int:
-    text = str(value or "").strip().lower()
+    text = ("" if value is None else str(value)).strip().lower()
     if text in {"1", "true", "yes", "y"}:
         return 1
     if text in {"0", "false", "no", "n", ""}:
@@ -63,9 +63,16 @@ def is_rossmann_csv(payload: bytes) -> bool:
 def load_rossmann(train_payload: bytes, stores_payload: bytes | None = None,
                   test_payload: bytes | None = None) -> dict:
     """Read Kaggle train/store/test files with the Python standard library only."""
+    return load_rossmann_rows(lambda: _rows(train_payload),
+                             _rows(stores_payload) if stores_payload else (),
+                             _rows(test_payload) if test_payload else ())
+
+
+def load_rossmann_rows(history_rows, store_rows=(), future_rows=()) -> dict:
+    """Normalize repeatable history rows and optional metadata/calendar rows."""
     first_day, last_day = None, None
     store_ids = set()
-    for row in _rows(train_payload):
+    for row in history_rows():
         day = _date(row.get("Date"))
         if day is None:
             continue
@@ -73,7 +80,7 @@ def load_rossmann(train_payload: bytes, stores_payload: bytes | None = None,
         last_day = day if last_day is None or day > last_day else last_day
         store_ids.add(str(row.get("Store", "")).strip())
     if first_day is None or not store_ids:
-        raise ValueError("train.csv cần các cột Store, Date, Sales và các ngày hợp lệ.")
+        raise ValueError("Dữ liệu cần có Store, Date, Sales và các ngày hợp lệ.")
 
     dates = [first_day + timedelta(days=offset) for offset in range((last_day - first_day).days + 1)]
     store_data = {
@@ -87,7 +94,7 @@ def load_rossmann(train_payload: bytes, stores_payload: bytes | None = None,
     summary = {store_id: {"sales": 0.0, "customers": 0.0, "promo_sales": 0.0,
                           "promo_days": 0, "open_days": 0, "records": 0}
                for store_id in store_ids}
-    for row in _rows(train_payload):
+    for row in history_rows():
         store_id = str(row.get("Store", "")).strip()
         day = _date(row.get("Date"))
         if not day or store_id not in store_data:
@@ -116,27 +123,26 @@ def load_rossmann(train_payload: bytes, stores_payload: bytes | None = None,
         info["records"] += 1
 
     metadata = {}
-    if stores_payload:
-        for row in _rows(stores_payload):
-            store_id = str(row.get("Store", "")).strip()
-            if store_id:
-                metadata[store_id] = {key: str(value or "").strip() for key, value in row.items()}
+    for row in store_rows:
+        store_id = str(row.get("Store", "")).strip()
+        if store_id:
+            metadata[store_id] = {key: "" if value is None else str(value).strip()
+                                  for key, value in row.items()}
 
     future_context = {}
     test_dates = set()
-    if test_payload:
-        for row in _rows(test_payload):
-            store_id = str(row.get("Store", "")).strip()
-            day = _date(row.get("Date"))
-            if not store_id or day is None:
-                continue
-            future_context[(store_id, day)] = {
-                "open": _flag(row.get("Open"), 1),
-                "promo": _flag(row.get("Promo")),
-                "state_holiday": _flag(row.get("StateHoliday")),
-                "school_holiday": _flag(row.get("SchoolHoliday")),
-            }
-            test_dates.add(day)
+    for row in future_rows:
+        store_id = str(row.get("Store", "")).strip()
+        day = _date(row.get("Date"))
+        if not store_id or day is None:
+            continue
+        future_context[(store_id, day)] = {
+            "open": _flag(row.get("Open"), 1),
+            "promo": _flag(row.get("Promo")),
+            "state_holiday": _flag(row.get("StateHoliday")),
+            "school_holiday": _flag(row.get("SchoolHoliday")),
+        }
+        test_dates.add(day)
     return {"kind": "rossmann", "dates": dates, "stores": store_data,
             "summary": summary, "metadata": metadata, "future_context": future_context,
             "test_dates": sorted(test_dates), "rows": sum(item["records"] for item in summary.values())}
